@@ -2,7 +2,7 @@
 
 ## 独立交付入口
 
-[本题公网地址](https://txj.resgaokao.com/saig/17/) · [视频](演示视频.mp4) · [一页说明 PDF](docs/一页说明.pdf) · [交付核对与项目管理](docs/交付核对.md) · [真实 LOG](logs/)
+[GitHub 仓库](https://github.com/Bruvis625/saig-txj-17-ordering) · [本题公网地址](https://txj.resgaokao.com/saig/17/) · [视频](演示视频.mp4) · [一页说明 PDF](docs/一页说明.pdf) · [交付核对与项目管理](docs/交付核对.md) · [真实 LOG](logs/)
 
 录制旁白使用 Windows 的 [Microsoft 系统语音合成](https://learn.microsoft.com/dotnet/api/system.speech.synthesis.speechsynthesizer)，字幕随片提供。
 
