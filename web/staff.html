@@ -8,7 +8,7 @@
 <button @click="showQR=!showQR">桌码</button><button class="save" @click="add">＋ 新菜</button></section>
 <section v-if="showQR" class="qr"><img :src="'qr.svg?table='+encodeURIComponent(table)" width="184" height="184" alt="扫码点单">
 <div><h2>微信扫码点单</h2><label>桌号<input v-model="table" maxlength="3" inputmode="numeric" placeholder="留空为通用码"></label>
-<p>{{address}}{{table?'?table='+table:''}}</p>
+<p>{{address.split('#')[0]}}{{/^\d{1,3}$/.test(table)?'?table='+table:''}}{{address.includes('#')?'#'+address.split('#')[1]:''}}</p>
 <small v-if="/localhost|127\.0\.0\.1/.test(address)">当前为本机地址。手机扫码请配置可访问的顾客网址。</small>
 <a download="陶仙居-桌码.svg" :href="'qr.svg?table='+encodeURIComponent(table)">下载桌码</a></div></section>
 <nav><button v-for="c in categories" :class="{active:c===filter}" @click="filter=c">{{c}}</button><input v-model="term" placeholder="查找菜名" type="search"></nav>

@@ -11,6 +11,7 @@ function qrCode(url){
  for(let r=0;r<modules.size;r++)for(let c=0;c<modules.size;c++)if(modules.get(r,c))d+='M'+(c+4)+' '+(r+4)+'h1v1h-1z'
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+size+' '+size+'" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="white"/><path d="'+d+'"/></svg>'
 }
+const demo=require('./service/demo')({publicURL,qrCode,root,rank})
 async function recommend({q},ip){
  check(typeof q==='string'&&q.length>0&&q.length<=100)
  const ids=await rank(q,shop.menu,ip)
@@ -29,7 +30,8 @@ function start(offset,api,home){
   }
   try{
    if(local&&(!['localhost:'+p,'127.0.0.1:'+p].includes(req.headers.host)||(req.headers.origin&&req.headers.origin!=='http://'+req.headers.host)))return send(403,{error:'仅限本机访问'})
-   const url=new URL(req.url,'http://localhost'),route=url.pathname
+   const url=new URL(req.url,'http://localhost'),trial=!offset&&url.pathname.startsWith('/demo/'),route=trial?url.pathname.slice(5):url.pathname
+   if(trial&&req.method==='GET'&&demo.page(req,res,url,route,send))return
    if(req.method==='GET'){
     if(offset>=2&&route==='/'){res.writeHead(302,{Location:home});return res.end()}
     if(route==='/health')return send(200,{ok:true})
@@ -39,14 +41,15 @@ function start(offset,api,home){
      return send(200,qrCode(link.href),'image/svg+xml')
     }
     let file
-    if(home&&(route==='/'||route===home))file=offset?'staff.html':'index.html'
+    if(!trial&&home&&(route==='/'||route===home))file=offset?'staff.html':'index.html'
     if(/^\/(common\.js|vue\.js|art\/(\d{1,2}|season)\.jpg)$/.test(route))file=route.slice(1)
     if(!offset&&/^\/(menu\.(js|css)|voice\/\d{1,2}\.wav)$/.test(route))file=route.slice(1)
-    if(offset>=2&&/^\/staff\.(js|css)$/.test(route))file=route.slice(1)
+    if((trial||offset>=2)&&/^\/staff\.(js|css)$/.test(route))file=route.slice(1)
     if(!offset&&route==='/pricing.js')file='../service/pricing.js'
+    if(!offset&&!trial&&file==='index.html')return send(200,demo.entry(),types['.html'])
     if(file&&fs.existsSync(path.join(root,file)))return send(200,fs.readFileSync(path.join(root,file)),types[path.extname(file)])
    }
-   const action=api[req.method+' '+route]
+   const action=trial?body=>demo.run(req,route,body):api[req.method+' '+route]
    if(!action)return send(404,{error:'页面不存在'})
    let body={}
    if(req.method==='POST'){

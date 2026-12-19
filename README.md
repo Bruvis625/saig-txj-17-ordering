@@ -2,6 +2,8 @@
 
 ## 独立交付入口
 
+[三端免登录体验](https://txj.resgaokao.com/saig/17/demo/) · 在同一浏览器切换商家、顾客和后厨。商家点“桌码”后可让另一部手机扫码点餐。请允许本站 Cookie，模拟门店保留 24 小时。重置恢复初始菜单、清空本店订单并作废已发桌码。
+
 [GitHub 仓库](https://github.com/Bruvis625/saig-txj-17-ordering) · [本题公网地址](https://txj.resgaokao.com/saig/17/) · [视频](演示视频.mp4) · [一页说明 PDF](docs/一页说明.pdf) · [交付核对与项目管理](docs/交付核对.md) · [真实 LOG](logs/)
 
 录制旁白使用 Windows 的 [Microsoft 系统语音合成](https://learn.microsoft.com/dotnet/api/system.speech.synthesis.speechsynthesizer)，字幕随片提供。

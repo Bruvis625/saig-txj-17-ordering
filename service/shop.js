@@ -4,7 +4,8 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const seed=require('./menu.json'),pricing=require('./pricing')
 const file=process.env.DB_FILE||path.resolve(__dirname,'../database/app.sqlite')
 fs.mkdirSync(path.dirname(file),{recursive:true})
-const db=new DatabaseSync(file)
+function createShop(filename,state){
+const db=new DatabaseSync(filename)
 db.exec('PRAGMA busy_timeout=4000;CREATE TABLE IF NOT EXISTS menu(id INTEGER PRIMARY KEY, data TEXT NOT NULL);CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY,token TEXT UNIQUE NOT NULL, data TEXT NOT NULL, status INTEGER DEFAULT 0)')
 function atomic(fn){
  db.exec('BEGIN IMMEDIATE')
@@ -14,6 +15,16 @@ function check(ok,message='请检查填写内容'){
  if(!ok)throw Object.assign(Error(message),{safe:true})
 }
 const write=db.prepare('INSERT INTO menu(id,data) VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data')
+if(state){
+ const insert=db.prepare('INSERT INTO orders VALUES(?,?,?,?)')
+ atomic(()=>{
+  for(const r of state.menu)write.run(r.id,r.data)
+  for(const r of state.orders)insert.run(r.id,r.token,r.data,r.status)
+ })
+}
+function snapshot(){
+ return {menu:db.prepare('SELECT * FROM menu').all(),orders:db.prepare('SELECT * FROM orders').all()}
+}
 if(!db.prepare('SELECT count(*) AS n FROM menu').get().n)atomic(()=>seed.forEach((item,i)=>write.run(i+1,JSON.stringify({...item,sold:false,revision:1}))))
 const menu=()=>db.prepare('SELECT * FROM menu ORDER BY id').all().map(r=>{
  const item=JSON.parse(r.data),sample=seed[r.id-1]
@@ -69,4 +80,7 @@ function advance({id,status}){
  check(db.prepare('UPDATE orders SET status=status+1 WHERE id=? AND status=?').run(id,status).changes===1,'该单已处理，请刷新')
  return orders()
 }
-module.exports={menu,save,order,orders,history,advance,check,token:()=>crypto.randomBytes(24).toString('hex')}
+return {snapshot,close:()=>db.close(),menu,save,order,orders,history,advance,check,token:()=>crypto.randomBytes(24).toString('hex')}
+
+}
+module.exports={...createShop(file),createShop,file}

@@ -1,0 +1,4 @@
+PASS merchant price reload, sold toggle, QR decode, mobile width
+PASS guest access limits, menu recommendation, table 8 order
+PASS confirm during pending refresh
+PASS kitchen, customer status, tenant separation, reset, revoked QR, base route isolation https://txj.resgaokao.com/saig/17/
