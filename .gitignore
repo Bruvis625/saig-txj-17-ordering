@@ -1,0 +1,15 @@
+.env*
+*.pem
+*.key
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite-journal
+database/runtime*
+database/record*
+*.log
+node_modules/
+__pycache__/
+.DS_Store
+*.zip
+*.mp4
+*.webm

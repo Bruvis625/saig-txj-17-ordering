@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>陶仙居 · 扫码点单</title><link rel="stylesheet" href="./menu.css"><script src="./common.js"></script></head>
+<body><main id="app" v-cloak>
+<div class="root">
+ <div class="top row"><div class="seal">陶</div><div class="grow"><div class="brand">陶仙居 · 鱼籽炸酱面</div><div class="small">{{open?'营业中':'暂停接单'}}　·　{{table ? table+' 桌' : '到店自取'}}</div></div><span class="menuHelp" v-if="tab==='点餐'" @click="speak">{{speaking?'停止':'听推荐'}}</span><button class="theme" @click="flipTheme">{{dark?'浅色':'深色'}}</button></div>
+ <div class="notice" v-if="offline">连接中断，正在重试，请勿重复下单</div>
+ <div v-if="tab==='点餐'">
+  <div class="hero"><img class="heroimg" :src="(mainDish.picURL)" :style="mainDish.picStyle" mode="aspectFill"><div class="shade"></div><div class="heroText"><div class="eyebrow">陶 仙 居　/　今 日 菜 单</div><div class="serif">{{mainDish.name}}</div><div class="signature">{{mainDish.desc}}</div></div></div>
+  <div class="shopLayout"><div class="catalog">
+  <div class="row filters"><div v-for="(item,index) in cats" :key="item" :class="'filter '+(cat===item?'active':'')" :data-v="(item)" @click="category">{{item}}</div></div>
+  <div class="waiting" v-if="!ready">正在连接门店…</div>
+  <div class="row finder">
+   <input class="grow" maxlength="100" confirm-type="search" placeholder="如 20 元以内不辣的面" :value="(keyword)" @input="findDish" @keydown.enter.prevent="search"/>
+   <span class="askMenu" @click="search">{{finding?'筛选中':'问菜单'}}</span><span class="resetMenu" @click="clearFind">重置</span>
+  </div>
+  <div class="choices"><span v-for="(item,index) in quickList" :key="item" :data-v="(item)" :class="'choice '+(quick===item?'chosen':'')" @click="quickPick">{{item}}</span></div>
+  <div v-if="ready && !shown.length" class="waiting" @click="clearFind">清除筛选，查看全部菜品</div>
+  <div class="answer" v-if="answer" role="status">{{answer}}</div>
+  <div class="menuGrid">
+  <div class="dish row" v-for="(item,index) in shown" :key="item.id">
+   <div class="photo" :data-v="(item.id)" @click="details"><img class="pic" :style="(item.picStyle)" :src="(item.picURL)" mode="aspectFill"></div>
+   <div class="grow"><div :data-v="(item.id)" @click="details"><div class="name">{{item.name}} <span class="hot" v-if="item.id===1 && !item.sold">招牌</span></div><div class="small">{{item.desc}} · {{item.taste}}</div></div>
+   <div class="row purchase"><span class="price grow">{{item.priceText}}</span><span v-if="item.sold" class="small">已售罄</span>
+   <div class="row" v-if="!item.sold"><span class="minus" v-if="item.n" :data-v="(item.id)" @click="minus">−</span><span class="qty" v-if="item.n">{{item.n}}</span><span class="plus" :data-v="(item.id)" @click="add">＋</span></div></div></div>
+  </div>
+  </div>
+  <div class="end">菜品图片为 AI 生成示意图，请以门店实物为准</div>
+  </div>
+  <div class="cartSide">
+   <div class="summary">
+    <div class="row"><div class="grow name">已选菜品</div><span class="small">{{count}} 份</span></div>
+    <div class="emptyCart" v-if="!count"><div class="bowl"></div>还没选菜<div class="small">点击菜品右侧的 ＋ 加入</div></div>
+    <div class="row orderItem" v-for="(item,index) in lines" :key="item.id"><div class="grow">{{item.name}}<div class="small">{{item.priceText}} / 份</div></div><span class="minus" :data-v="(item.id)" @click="minus">−</span><span>{{item.n}}</span><span class="plus" :data-v="(item.id)" @click="add">＋</span></div>
+    <div class="due row"><div class="grow">菜品小计</div>{{subtotal}}</div>
+    <div class="row" v-if="promo"><div class="grow">换购优惠</div>−{{promoText}}</div>
+    <div class="small">结算时选择堂食或打包，到店付款</div>
+   </div>
+  <div class="basket row" @click="checkout"><div class="grow"><span class="count">{{count}}</span> {{count?total:'还没选菜'}} <span class="saving" v-if="promo">省 {{promoText}}</span></div><div :class="'pay '+(count?'':'idle')">{{count?'去结算 →':'请选择'}}</div></div>
+ </div>
+ </div></div>
+ <div v-if="tab==='订单'">
+  <div class="title">我的订单</div>
+  <div class="card" v-if="pending">上次提交尚未确认，请先核对。<div class="primary" @click="retry">核对并重试原单</div></div>
+  <div class="card empty" v-if="!orders.length && !pending">还没有订单<div class="primary" data-v="点餐" @click="switchTab">去看看菜单</div></div>
+  <div class="card" v-for="(item,index) in orders" :key="item.id">
+   <div class="row"><span class="small grow">{{item.when}}　{{item.mode}} {{item.table?item.table+'桌':''}}</span><span class="badge">{{item.state}}</span></div>
+   <div class="ticket">{{item.ticket}}</div><div>{{item.description}}</div>
+   <div class="small">{{item.note}}</div>
+   <div class="row bill"><div class="grow">到店付款</div><span class="price">{{item.amount}}</span></div>
+   <div class="row actions"><div class="green" :data-v="(item.token)" @click="repeat">再来一单</div></div>
+  </div>
+ </div>
+ <div class="tabs row"><div :class="'tab '+(tab===item?'chosen':'')" v-for="(item,index) in tabs" :key="item" :data-v="(item)" @click="switchTab"><div :class="'icon i'+(index)"></div>{{item}}</div></div>
+ <div class="overlay" v-if="sheet" @click="close"></div>
+ <div class="sheet" v-if="sheet">
+  <div class="row heading"><div class="grow">{{sheet}}</div><span class="minus" @click="close">×</span></div>
+  <div v-if="sheet==='菜品详情'"><div class="photo large"><img class="pic" :src="(itemDetail.picURL)" :style="(itemDetail.picStyle)" mode="aspectFill"></div><div class="name">{{itemDetail.name}}　{{itemDetail.priceText}}</div><div class="small">{{itemDetail.desc}} · {{itemDetail.taste}}　{{itemDetail.portion}}</div><div class="primary" v-if="!itemDetail.sold" @click="addDetail">加入购物车</div></div>
+  <div v-if="sheet==='确认订单'">
+   <div class="row"><div :class="'filter '+(mode==='堂食'?'active':'')" data-v="堂食" @click="setMode">堂食</div><div :class="'filter '+(mode==='打包'?'active':'')" data-v="打包" @click="setMode">打包 +¥1</div></div>
+   <input v-if="!fee" class="field" data-k="table" maxlength="3" inputmode="numeric" placeholder="桌号（自取可不填）" :value="(table)" @input="edit"/>
+   <div class="bill" v-if="fee" @click="utensils">{{cutlery?'☑':'□'}}　需要餐具</div>
+   <div class="row bill" v-for="(item,index) in lines" :key="item.id"><div class="grow">{{item.name}}　{{item.priceText}}</div><span class="minus" :data-v="(item.id)" @click="minus">−</span><span class="qty">{{item.n}}</span><span class="plus" :data-v="(item.id)" @click="add">＋</span></div>
+   <div v-if="offers.length" class="deals"><div class="name">配面换购　<span class="small">每款首份优惠</span></div><div class="chips"><span class="chip" v-for="(item,index) in offers" :key="item.id" :data-v="(item.id)" @click="add">{{item.name}} {{item.n?'已选':item.dealText+' ＋'}}</span></div></div>
+   <div class="choices"><span v-for="(item,index) in remarks" :key="item" class="choice" :data-v="(item)" @click="remark">{{item}}</span></div>
+   <input class="field" placeholder="备注，如不要葱" maxlength="80" data-k="note" :value="(note)" @input="edit"/>
+   <div class="small bill">菜品 {{subtotal}} {{promo?' · 换购 −'+promoText:''}} {{fee?' · 打包 ¥1':''}}</div>
+   <div class="primary" @click="place">{{busy?'正在提交…':'确认下单　'+total+' · 到店付款'}}</div>
+  </div>
+ </div>
+</div>
+</main><div role="status" id="toast" hidden></div><script src="./vue.js"></script><script src="./pricing.js"></script><script src="./menu.js"></script></body></html>
