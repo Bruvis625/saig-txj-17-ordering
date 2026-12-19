@@ -2,7 +2,7 @@ const value=e=>e.currentTarget.dataset.v
 const table=new URLSearchParams(location.search).get('table')||''
 let audio=null,seq=0
 Vue.createApp({
- data:()=>({dark,mode:'堂食',table:/^\d{1,3}$/.test(table)?table:'',tab:read('pending')?'订单':'点餐',tabs:['点餐','订单'],ready:false,offline:false,open:true,menu:[],cat:'全部',cats:['全部','面食','小菜','饮品'],quick:'默认',quickList:['默认','不辣','20元内','低价优先','仅在售'],keyword:'',ranked:null,label:'',finding:false,speaking:false,remarks:['少盐','不要葱','面煮软','酱另放'],note:'',cutlery:true,cart:read('cart')||{},sheet:'',itemDetail:null,orders:[],pending:read('pending'),busy:false}),
+ data:()=>({dark,mode:'堂食',table:/^\d{1,3}$/.test(table)?table:'',tab:read('pending')?'订单':'点餐',tabs:['点餐','订单'],ready:false,offline:false,open:true,menu:[],cat:'全部',cats:['全部','面食','小菜','饮品'],quick:'默认',quickList:['默认','不辣','20元内','低价优先','仅在售'],keyword:'',ranked:null,finding:false,speaking:false,remarks:['少盐','不要葱','面煮软','酱另放'],note:'',cutlery:true,cart:read('cart')||{},sheet:'',itemDetail:null,orders:[],pending:read('pending'),busy:false}),
  computed:{
   mainDish(){return this.menu.find(m=>!m.sold)||{name:'陶仙居',desc:'鱼籽炸酱面',picURL:'./art/15.jpg'}},
   items(){return this.menu.map(m=>({...m,n:this.cart[m.id]||0}))},
@@ -16,10 +16,7 @@ Vue.createApp({
   due(){return this.sum-this.promo+this.fee},
   total(){return money(this.due)},
   offers(){return this.lines.some(m=>m.cat==='面食')?this.items.filter(m=>m.deal&&!m.sold):[]},
-  shown(){return this.items.filter(m=>(this.cat==='全部'||m.cat===this.cat)&&(!this.ranked||(!m.sold&&this.ranked.includes(m.id)))&&(this.quick!=='不辣'||m.taste==='不辣')&&(this.quick!=='20元内'||m.price<=2000)&&(this.quick!=='仅在售'||!m.sold)).sort((a,b)=>this.quick==='低价优先'?a.price-b.price:this.ranked?this.ranked.indexOf(a.id)-this.ranked.indexOf(b.id):0)},
-  answer(){if(!(this.ranked||this.speaking))return ''
-   const dishes=this.shown.filter(m=>!m.sold).slice(0,3).map(m=>m.name+' '+m.priceText).join('、')
-   return (this.speaking?'正在朗读':this.label)+(dishes?'　'+dishes:'')}
+  shown(){return this.items.filter(m=>(this.cat==='全部'||m.cat===this.cat)&&(!this.ranked||(!m.sold&&this.ranked.includes(m.id)))&&(this.quick!=='不辣'||m.taste==='不辣')&&(this.quick!=='20元内'||m.price<=2000)&&(this.quick!=='仅在售'||!m.sold)).sort((a,b)=>this.quick==='低价优先'?a.price-b.price:this.ranked?this.ranked.indexOf(a.id)-this.ranked.indexOf(b.id):0)}
  },
  methods:{
   flipTheme,
@@ -53,7 +50,7 @@ Vue.createApp({
   async search(){
    const q=this.keyword.trim();if(!q)return this.clearFind()
    this.stop();const n=++seq;this.finding=true
-   try{const {ids,label}=await api('menu/recommend',{q});if(seq===n){this.ranked=ids;this.label=label}}
+   try{const {ids}=await api('menu/recommend',{q});if(seq===n){this.ranked=ids}}
    catch(e){toast(e.message)}finally{if(seq===n)this.finding=false}
   },
   speak(){

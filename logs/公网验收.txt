@@ -1,0 +1,14 @@
+2026-12-19 18:22:08
+GET https://txj.resgaokao.com/saig/17/ 200
+GET https://txj.resgaokao.com/saig/17/menu 200
+POST https://txj.resgaokao.com/saig/17/menu/recommend 200
+GET https://txj.resgaokao.com/saig/17/menu 200
+GET https://txj.resgaokao.com/saig/17/menu 200
+POST https://txj.resgaokao.com/saig/17/mini/token 200
+POST https://txj.resgaokao.com/saig/17/order 200
+POST https://txj.resgaokao.com/saig/17/history 200
+POST https://txj.resgaokao.com/saig/17/history 200
+PASS desktop service, mobile viewport, HTTPS, business flow
+演示后厨服务 127.0.0.1:33913 复核
+A001 1700 分，待接单 0 → 制作中 1 → 已出餐 2
+公网 /admin、/kitchen、/orders 各返回 404

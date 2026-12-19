@@ -1,0 +1,1 @@
+从项目根目录运行 `node start.cjs` 或双击 `启动.cmd`，每次启动生成独立的 UTF-8 终端记录，时间采用北京时间。请求日志省略正文、查询参数、Cookie 与密钥。数据库模板为 `database/app.sqlite`，首次启动复制到 `database/runtime.sqlite`，以后沿用该工作库。

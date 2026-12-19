@@ -4,7 +4,7 @@
  <div class="top row"><div class="seal">陶</div><div class="grow"><div class="brand">陶仙居 · 鱼籽炸酱面</div><div class="small">{{open?'营业中':'暂停接单'}}　·　{{table ? table+' 桌' : '到店自取'}}</div></div><span class="menuHelp" v-if="tab==='点餐'" @click="speak">{{speaking?'停止':'听推荐'}}</span><button class="theme" @click="flipTheme">{{dark?'浅色':'深色'}}</button></div>
  <div class="notice" v-if="offline">连接中断，正在重试，请勿重复下单</div>
  <div v-if="tab==='点餐'">
-  <div class="hero"><img class="heroimg" :src="(mainDish.picURL)" :style="mainDish.picStyle" mode="aspectFill"><div class="shade"></div><div class="heroText"><div class="eyebrow">陶 仙 居　/　今 日 菜 单</div><div class="serif">{{mainDish.name}}</div><div class="signature">{{mainDish.desc}}</div></div></div>
+  <div class="hero"><img class="heroimg" alt="" :src="mainDish.id===1?'./art/15.jpg':mainDish.picURL" :style="mainDish.picStyle" mode="aspectFill"><div class="shade"></div><div class="heroText"><div class="eyebrow">陶 仙 居　/　今 日 菜 单</div><div class="serif">{{mainDish.name}}</div><div class="signature">{{mainDish.desc}}</div></div></div>
   <div class="shopLayout"><div class="catalog">
   <div class="row filters"><div v-for="(item,index) in cats" :key="item" :class="'filter '+(cat===item?'active':'')" :data-v="(item)" @click="category">{{item}}</div></div>
   <div class="waiting" v-if="!ready">正在连接门店…</div>
@@ -13,11 +13,10 @@
    <span class="askMenu" @click="search">{{finding?'筛选中':'问菜单'}}</span><span class="resetMenu" @click="clearFind">重置</span>
   </div>
   <div class="choices"><span v-for="(item,index) in quickList" :key="item" :data-v="(item)" :class="'choice '+(quick===item?'chosen':'')" @click="quickPick">{{item}}</span></div>
-  <div v-if="ready && !shown.length" class="waiting" @click="clearFind">清除筛选，查看全部菜品</div>
-  <div class="answer" v-if="answer" role="status">{{answer}}</div>
+  <div v-if="ready && !shown.length" class="waiting" @click="clearFind">没有匹配菜品 · 清除筛选</div>
   <div class="menuGrid">
   <div class="dish row" v-for="(item,index) in shown" :key="item.id">
-   <div class="photo" :data-v="(item.id)" @click="details"><img class="pic" :style="(item.picStyle)" :src="(item.picURL)" mode="aspectFill"></div>
+   <div class="photo" :data-v="(item.id)" @click="details"><img class="pic" :alt="item.name" :style="(item.picStyle)" :src="(item.picURL)" mode="aspectFill"></div>
    <div class="grow"><div :data-v="(item.id)" @click="details"><div class="name">{{item.name}} <span class="hot" v-if="item.id===1 && !item.sold">招牌</span></div><div class="small">{{item.desc}} · {{item.taste}}</div></div>
    <div class="row purchase"><span class="price grow">{{item.priceText}}</span><span v-if="item.sold" class="small">已售罄</span>
    <div class="row" v-if="!item.sold"><span class="minus" v-if="item.n" :data-v="(item.id)" @click="minus">−</span><span class="qty" v-if="item.n">{{item.n}}</span><span class="plus" :data-v="(item.id)" @click="add">＋</span></div></div></div>
@@ -53,7 +52,7 @@
  <div class="overlay" v-if="sheet" @click="close"></div>
  <div class="sheet" v-if="sheet">
   <div class="row heading"><div class="grow">{{sheet}}</div><span class="minus" @click="close">×</span></div>
-  <div v-if="sheet==='菜品详情'"><div class="photo large"><img class="pic" :src="(itemDetail.picURL)" :style="(itemDetail.picStyle)" mode="aspectFill"></div><div class="name">{{itemDetail.name}}　{{itemDetail.priceText}}</div><div class="small">{{itemDetail.desc}} · {{itemDetail.taste}}　{{itemDetail.portion}}</div><div class="primary" v-if="!itemDetail.sold" @click="addDetail">加入购物车</div></div>
+  <div v-if="sheet==='菜品详情'"><div class="photo large"><img class="pic" :alt="itemDetail.name" :src="(itemDetail.picURL)" :style="(itemDetail.picStyle)" mode="aspectFill"></div><div class="name">{{itemDetail.name}}　{{itemDetail.priceText}}</div><div class="small">{{itemDetail.desc}} · {{itemDetail.taste}}　{{itemDetail.portion}}</div><div class="primary" v-if="!itemDetail.sold" @click="addDetail">加入购物车</div></div>
   <div v-if="sheet==='确认订单'">
    <div class="row"><div :class="'filter '+(mode==='堂食'?'active':'')" data-v="堂食" @click="setMode">堂食</div><div :class="'filter '+(mode==='打包'?'active':'')" data-v="打包" @click="setMode">打包 +¥1</div></div>
    <input v-if="!fee" class="field" data-k="table" maxlength="3" inputmode="numeric" placeholder="桌号（自取可不填）" :value="(table)" @input="edit"/>

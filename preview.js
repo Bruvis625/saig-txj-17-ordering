@@ -1,6 +1,6 @@
 'use strict'
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path')
-const shop=require('./service/shop'),rank=require('./service/menu-rank'),match=require('./service/recommend')
+const shop=require('./service/shop'),rank=require('./service/menu-rank')
 const qr=require('./vendor/qr/qrcode'),{check}=shop
 const port=Number(process.env.PORT||33910),host=process.env.BIND_HOST||'127.0.0.1'
 const publicURL=new URL(process.env.PUBLIC_URL||'http://127.0.0.1:'+port+'/')
@@ -14,8 +14,7 @@ function qrCode(url){
 async function recommend({q},ip){
  check(typeof q==='string'&&q.length>0&&q.length<=100)
  const ids=await rank(q,shop.menu,ip)
- const rule=match(q,shop.menu())
- return {ids,label:/过敏|不耐受/.test(q)?'配料记录有限，请向店员确认过敏原。':ids.length?rule.label:'没有匹配的在售菜品，请换个预算或口味。'}
+ return {ids}
 }
 const customer={'GET /menu':shop.menu,'POST /menu/recommend':recommend,'POST /mini/token':shop.token,'POST /order':shop.order,'POST /history':shop.history}
 const staff={'GET /menu':shop.menu,'POST /save':shop.save,'GET /address':()=>publicURL.href}
@@ -32,6 +31,7 @@ function start(offset,api,home){
    if(local&&(!['localhost:'+p,'127.0.0.1:'+p].includes(req.headers.host)||(req.headers.origin&&req.headers.origin!=='http://'+req.headers.host)))return send(403,{error:'仅限本机访问'})
    const url=new URL(req.url,'http://localhost'),route=url.pathname
    if(req.method==='GET'){
+    if(offset>=2&&route==='/'){res.writeHead(302,{Location:home});return res.end()}
     if(route==='/health')return send(200,{ok:true})
     if(offset===2&&route==='/qr.svg'){
      const link=new URL(publicURL),table=url.searchParams.get('table')
@@ -64,3 +64,4 @@ start(0,customer,'/')
 start(1,customer)
 start(2,staff,'/admin')
 start(3,kitchen,'/kitchen')
+

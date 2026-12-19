@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>陶仙居 · 门店工作台</title><link rel="icon" href="data:,"><link rel="stylesheet" href="staff.css"><script src="common.js"></script></head>
+<body><main id="app" v-cloak>
+<header><b>陶</b><section><strong>陶仙居 · 鱼籽炸酱面</strong><small>{{kitchen?'后厨收单':'店主管理'}}</small></section><button class="theme" @click="flipTheme">{{dark?'浅色':'深色'}}</button></header>
+<aside v-if="offline">门店连接中断，正在重新连接</aside>
+<template v-if="!kitchen">
+<section class="bar"><div><h1>今日菜单</h1><small>共 {{menu.length}} 道　·　{{menu.filter(m=>m.sold).length}} 道售罄</small></div>
+<button @click="showQR=!showQR">桌码</button><button class="save" @click="add">＋ 新菜</button></section>
+<section v-if="showQR" class="qr"><img :src="'qr.svg?table='+encodeURIComponent(table)" width="184" height="184" alt="扫码点单">
+<div><h2>微信扫码点单</h2><label>桌号<input v-model="table" maxlength="3" inputmode="numeric" placeholder="留空为通用码"></label>
+<p>{{address}}{{table?'?table='+table:''}}</p>
+<small v-if="/localhost|127\.0\.0\.1/.test(address)">当前为本机地址。手机扫码请配置可访问的顾客网址。</small>
+<a download="陶仙居-桌码.svg" :href="'qr.svg?table='+encodeURIComponent(table)">下载桌码</a></div></section>
+<nav><button v-for="c in categories" :class="{active:c===filter}" @click="filter=c">{{c}}</button><input v-model="term" placeholder="查找菜名" type="search"></nav>
+<section class="list">
+<article class="dish" v-for="d in shown" :key="d.id">
+<div class="top"><div class="pic"><img :src="d.picURL" :style="d.picStyle" alt=""></div><section><h2>{{d.name||'新增菜品'}}</h2><small>{{d.cat}} · {{d.taste}} · {{d.sold?'已售罄':'在售'}}</small></section>
+<button class="sold" @click="update(d,true)" v-if="d.id">{{d.sold?'恢复在售':'标记售罄'}}</button></div>
+<div class="row"><label>价格（元）<input class="price" inputmode="decimal" v-model="d.yuan"></label><button @click="d.edit=!d.edit">{{d.edit?'收起':'编辑菜品'}}</button><button class="save" @click="update(d,false)">保存</button></div>
+<div class="edit" v-if="d.edit">
+<label>菜名<input maxlength="20" v-model="d.name"></label>
+<label>配料与说明<input maxlength="60" v-model="d.desc"></label>
+<div class="row"><label>分类<select v-model="d.cat"><option v-for="c in categories.slice(1,4)">{{c}}</option></select></label><label>辣度<select v-model="d.taste"><option>不辣</option><option>微辣</option><option>香辣</option></select></label></div>
+<label v-if="d.cat!=='面食'">配面首份换购价（元，填 0 关闭）<input v-model="d.special" inputmode="decimal"></label>
+<button v-if="!d.id" @click="menu=menu.filter(x=>x.id)">取消新增</button>
+</div></article></section><p v-if="!shown.length">没有匹配的菜品</p>
+</template>
+<template v-else>
+<section class="bar"><div><h1>后厨收单</h1><small>{{offline?'等待连接':'自动接收新订单'}}　·　{{time}}</small></div>
+<button @click="toggleSound">{{sound?'关闭提示音':'开启提示音'}}</button></section>
+<nav><button v-for="(s,i) in states" :class="{active:filter===s}" @click="filter=s">{{s}} {{orders.filter(o=>o.status===i).length}}</button></nav>
+<section class="list">
+<article v-for="o in active" class="order" :key="o.id">
+<div class="top"><strong>{{ticket(o.id)}}</strong><section><h2>{{o.mode}} {{o.table?o.table+' 桌':o.mode==='打包'?o.cutlery?'需餐具':'无需餐具':'自取'}}</h2><small>{{new Date(o.time).toLocaleString('zh-CN')}}</small></section></div>
+<p v-for="m in o.lines">{{m.name}} <b>× {{m.n}}</b><span>{{money(m.n*m.price)}}</span></p>
+<aside v-if="o.note">备注　{{o.note}}</aside>
+<small v-if="o.fee||o.promo">打包费 {{money(o.fee)}}　换购优惠 {{money(o.promo)}}</small>
+<div class="bar"><b>合计 {{money(o.total)}}</b><button class="advance save" v-if="o.status<2" @click="advance(o)">{{o.status?'确认出餐':'接单制作'}}</button><small v-else>已出餐</small></div>
+</article></section>
+<p v-if="!active.length" class="empty">暂无{{filter}}订单</p>
+</template>
+</main><div role="status" id="toast" hidden></div>
+<script src="vue.js"></script><script src="staff.js"></script></body></html>
